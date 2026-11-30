@@ -24,7 +24,7 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - uses: android-actions/setup-android@v3
+      # As máquinas do GitHub já têm o Android SDK instalado (ANDROID_HOME)
 
       - name: Instalar dependências
         run: npm ci
