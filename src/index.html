@@ -259,6 +259,7 @@ button:disabled{opacity:.4;cursor:default}
 .blk.cur .bb b{color:var(--pinkInk)}.blk.cur .bic{outline:3px solid color-mix(in srgb,var(--c) 30%,transparent);outline-offset:2px}
 .nowbar{margin-top:6px;max-width:260px;flex:none;height:6px}.left{color:var(--pinkInk)!important;font-weight:600}
 .play{color:var(--pinkInk)}.play svg{width:16px;height:16px}
+.gtag{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff;background:#4285f4;flex:none}.gblk .bic{opacity:.9}
 .gap{display:grid;grid-template-columns:44px 46px 1fr;gap:10px;align-items:center;min-height:32px}.gap span{grid-column:2;justify-self:center;width:2px;align-self:stretch;background:repeating-linear-gradient(var(--barSoft) 0 4px,transparent 4px 8px)}.gap small{color:var(--muted);font-size:12.5px}
 .nowl{display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:center;margin:6px 0}.nowl b{font-size:12px;color:var(--pink);text-align:right}.nowl i{height:2px;background:var(--pink);position:relative}.nowl i::before{content:'';position:absolute;left:-2px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--pink)}
 .inrow{display:flex;gap:6px;align-items:center}.inrow input{flex:1}
@@ -411,6 +412,7 @@ const logsIn=(s,e)=>{const a=ymd(s),b=ymd(e);return S.logs.filter(l=>l.date>=a&&
 function agendaFor(ds){const w=pd(ds).getDay(),out=[];
  S.tasks.forEach(t=>{if(t.date===ds)out.push({k:'t',id:t.id,time:t.time||'',title:t.title,place:t.place,area:t.area,done:t.status==='done'})});
  S.routines.forEach(r=>{if((r.days||[]).includes(w))out.push({k:'r',id:r.id,time:r.time||'',title:r.title,place:r.place,area:r.area,track:trk(r),done:S.logs.some(l=>l.rid===r.id&&l.date===ds)})});
+ gDay(ds).forEach(e=>out.push({k:'g',id:e.id,time:e.allDay?'':e.time,title:e.title,place:e.place,color:e.color,area:'outros',done:false}));
  return out.sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'))}
 function periodRange(p,d=today()){const y=d.getFullYear(),m=d.getMonth();
  if(p==='semanal'){const s=monStart(d);return[s,addD(s,7)]}
@@ -438,8 +440,8 @@ const topbar=(t,sub,acts)=>`<div class="top"><div><h1>${t}</h1>${sub?`<p class="
 const optsA=v=>Object.entries(AREAS).map(([k,a])=>`<option value="${k}" ${k===v?'selected':''}>${a.n}</option>`).join('');
 const radio=(name,map,val)=>Object.entries(map).map(([k,v])=>`<label class="rb"><input type="radio" name="${name}" value="${k}" ${k===val?'checked':''}><span>${typeof v==='string'?v:v.n}</span></label>`).join('');
 function itemRow(it,ds){
- const act=it.k==='t'?`<button class="chk ${it.done?'on':''}" data-act="toggle" data-id="${it.id}" aria-label="${it.done?'Reabrir':'Concluir'} tarefa">${ic('chk')}</button>`:it.track?`<button class="mini" data-act="log" data-id="${it.id}" data-date="${ds}">${it.done?'Feito ✓':'Registrar'}</button>`:'';
- return `<div class="it ${it.done?'done':''}"><span class="itt">${esc(it.time)||'—'}</span><span class="itb" style="--c:${ac(it.area)}"></span><div class="itx" data-act="${it.k==='t'?'editTask':'editRoutine'}" data-id="${it.id}"><b>${esc(it.title)}</b><small>${it.k==='r'?'Recorrente':'Tarefa'}${it.place?' · '+esc(it.place):''}</small></div>${act}</div>`}
+ const act=it.k==='g'?'<span class="gtag" title="Google Agenda">G</span>':it.k==='t'?`<button class="chk ${it.done?'on':''}" data-act="toggle" data-id="${it.id}" aria-label="${it.done?'Reabrir':'Concluir'} tarefa">${ic('chk')}</button>`:it.track?`<button class="mini" data-act="log" data-id="${it.id}" data-date="${ds}">${it.done?'Feito ✓':'Registrar'}</button>`:'';
+ return `<div class="it ${it.done?'done':''}"><span class="itt">${esc(it.time)||'—'}</span><span class="itb" style="--c:${it.color||ac(it.area)}"></span><div class="itx" data-act="${it.k==='t'?'editTask':it.k==='r'?'editRoutine':'gEv'}" data-id="${it.id}"><b>${esc(it.title)}</b><small>${it.k==='r'?'Recorrente':it.k==='g'?'Google Agenda':'Tarefa'}${it.place?' · '+esc(it.place):''}</small></div>${act}</div>`}
 function tcard(x){const late=x.date&&x.status!=='done'&&x.date<ymd(today());const p=PRI[x.priority]||PRI.media;
  return `<div class="tcard ${x.status==='done'?'done':''}" data-id="${x.id}" data-act="editTask"><div class="tc1"><button class="chk ${x.status==='done'?'on':''}" data-act="toggle" data-id="${x.id}" aria-label="Concluir">${ic('chk')}</button><b>${esc(x.title)}</b><span class="pri" style="--c:${p.c}">${p.n}</span></div>
  <div class="meta"><span class="area" style="--c:${ac(x.area)}">${an(x.area)}</span>${x.date?`<span class="${late?'late':''}">${ic('cal')}${fmtD(x.date)}${x.time?' · '+esc(x.time):''}${late?' · atrasada':''}</span>`:''}${x.place?`<span>${ic('pin')}${esc(x.place)}</span>`:''}</div></div>`}
@@ -468,7 +470,7 @@ function drawBars(s,pts,fmt,tick){const W=s.clientWidth,H=s.clientHeight;if(!W||
  pts.map((p,i)=>{const w=Math.max(2,bw*.62),bx=L+i*bw+(bw-w)/2,h=Math.max(0,H-B-y(p.v));return `<g><title>${esc(p.t||p.l)}: ${esc(fmt(p.v))}</title><rect x="${bx}" y="${H-B-h}" width="${w}" height="${h}" rx="${Math.min(6,w/2)}" fill="url(#${s.id}g)" opacity="${!anyHi||p.hi?1:.5}"/><rect x="${L+i*bw}" y="${T}" width="${bw}" height="${H-T-B}" fill="transparent"/>${i%every===0?`<text x="${bx+w/2}" y="${H-7}" text-anchor="middle" class="axl ${p.hi?'hi':''}">${esc(p.l)}</text>`:''}</g>`}).join('')}
 
 /* ---------- views ---------- */
-function vHome(){const t=today(),ts=ymd(t),hr=new Date().getHours(),greet=hr<5||hr>=18?'Boa noite':hr<12?'Bom dia':'Boa tarde';
+function vHome(){gEnsure(ymd(today()),ymd(today()));const t=today(),ts=ymd(t),hr=new Date().getHours(),greet=hr<5||hr>=18?'Boa noite':hr<12?'Bom dia':'Boa tarde';
  const all=S.tasks,open=all.filter(x=>x.status!=='done'),late=open.filter(x=>x.date&&x.date<ts).length,ws=monStart(t),wl=logsIn(ws,addD(ws,7));
  const doneW=all.filter(x=>x.status==='done'&&x.doneAt&&x.doneAt>=ymd(ws)).length,done=all.length-open.length,pct=all.length?Math.round(done/all.length*100):0;
  const ag=agendaFor(ts),nT=ag.filter(i=>i.k==='t'&&!i.done).length,nR=ag.filter(i=>i.k==='r').length;
@@ -505,10 +507,10 @@ function renderBoard(){sortables.forEach(s=>s.destroy());sortables=[];const b=$(
  if(window.Sortable)$$('.list[data-st]').forEach(el=>sortables.push(Sortable.create(el,{group:'tasks',animation:160,delay:220,delayOnTouchOnly:true,ghostClass:'tghost',filter:'.chk',preventOnFilter:false,onEnd:syncBoard})))}
 function syncBoard(){$$('.list[data-st]').forEach(l=>{const st=l.dataset.st;[...l.children].forEach((c,i)=>{const t=S.tasks.find(x=>x.id===c.dataset.id);if(!t)return;if(t.status!==st){t.status=st;t.doneAt=st==='done'?ymd(today()):null}t.order=i})});persist('tasks');setTimeout(renderBoard,0)}
 
-function vAgenda(){const m=ui.cal,y=m.getFullYear(),mo=m.getMonth(),first=new Date(y,mo,1),s=monStart(first),dim=new Date(y,mo+1,0).getDate(),n=Math.ceil(((first.getDay()+6)%7+dim)/7)*7,ts=ymd(today());
+function vAgenda(){const m=ui.cal,y=m.getFullYear(),mo=m.getMonth(),first=new Date(y,mo,1),s=monStart(first),dim=new Date(y,mo+1,0).getDate(),n=Math.ceil(((first.getDay()+6)%7+dim)/7)*7,ts=ymd(today());gEnsure(ymd(s),ymd(addD(s,n-1)));
  let cells=[1,2,3,4,5,6,0].map(w=>`<span class="dow">${DOWc[w]}</span>`).join('');
  for(let i=0;i<n;i++){const d=addD(s,i),ds=ymd(d),its=agendaFor(ds);
-  cells+=`<button class="day ${d.getMonth()!==mo?'out':''} ${ds===ts?'today':''} ${ds===ui.sel?'sel':''}" data-act="calSel" data-d="${ds}" aria-label="${dayLong(d)}, ${its.length} itens"><span class="n">${d.getDate()}</span>${its.slice(0,3).map(i=>`<span class="ev ${i.done?'done':''}" style="--c:${ac(i.area)}">${i.time?esc(i.time)+' ':''}${esc(i.title)}</span>`).join('')}${its.length>3?`<span class="more">+${its.length-3} mais</span>`:''}<span class="dots">${its.slice(0,4).map(i=>`<i style="--c:${ac(i.area)}"></i>`).join('')}</span></button>`}
+  cells+=`<button class="day ${d.getMonth()!==mo?'out':''} ${ds===ts?'today':''} ${ds===ui.sel?'sel':''}" data-act="calSel" data-d="${ds}" aria-label="${dayLong(d)}, ${its.length} itens"><span class="n">${d.getDate()}</span>${its.slice(0,3).map(i=>`<span class="ev ${i.done?'done':''}" style="--c:${i.color||ac(i.area)}">${i.time?esc(i.time)+' ':''}${esc(i.title)}</span>`).join('')}${its.length>3?`<span class="more">+${its.length-3} mais</span>`:''}<span class="dots">${its.slice(0,4).map(i=>`<i style="--c:${i.color||ac(i.area)}"></i>`).join('')}</span></button>`}
  const sel=pd(ui.sel),items=agendaFor(ui.sel);
  return topbar('Agenda','Tarefas com data e compromissos recorrentes',`<button class="btn ghost" data-act="newRoutine">${ic('rep')}<span>Recorrente</span></button><button class="btn pri" data-act="newTask" data-date="${ui.sel}">${ic('plus')}<span>Agendar</span></button>`)+
  `<div class="calwrap"><div class="card"><div class="calh"><h2>${cap(MES[mo])} ${y}</h2><button class="btn ghost" data-act="calToday">Hoje</button><button class="icon-btn" data-act="calPrev" aria-label="Mês anterior">${ic('l')}</button><button class="icon-btn" data-act="calNext" aria-label="Próximo mês">${ic('r')}</button></div><div class="cal">${cells}</div></div>
@@ -662,6 +664,7 @@ const rDone=(r,ds)=>trk(r)?S.logs.some(l=>l.rid===r.id&&l.date===ds):(r.dd||[]).
 function dayBlocks(ds){const w=pd(ds).getDay(),tl=[],un=[];
  S.tasks.forEach(t=>{if(t.date!==ds)return;const o={k:'t',id:t.id,title:t.title,time:t.time,dur:+t.dur||30,icon:t.icon||aIcon(t.area),area:t.area,done:t.status==='done',steps:t.steps||[],place:t.place};(t.time?tl:un).push(o)});
  S.routines.forEach(r=>{if(!(r.days||[]).includes(w))return;const o={k:'r',id:r.id,title:r.title,time:r.time,dur:+r.dur||60,icon:r.icon||aIcon(r.area),area:r.area,done:rDone(r,ds),steps:[],place:r.place};(r.time?tl:un).push(o)});
+ gDay(ds).forEach(e=>{const o={k:'g',id:e.id,title:e.title,time:e.time,dur:e.dur||30,icon:'cal',area:'outros',color:e.color,done:false,steps:[],place:e.place};(e.allDay?un:tl).push(o)});
  tl.sort((a,b)=>a.time.localeCompare(b.time));return{tl,un}}
 function blkToggle(k,id,ds){
  if(k==='t'){const t=S.tasks.find(x=>x.id===id);if(t){t.status=t.status==='done'?'todo':'done';t.doneAt=t.status==='done'?ymd(today()):null;commit('tasks')}return}
@@ -670,10 +673,10 @@ function blkToggle(k,id,ds){
  else{r.dd=r.dd||[];const i=r.dd.indexOf(ds);if(i>=0)r.dd.splice(i,1);else r.dd.push(ds);commit('routines')}}
 const nowLine=m=>`<div class="nowl"><b>${fromMin(m)}</b><i></i></div>`;
 function blockHTML(b,ds,s,e,cur,nowM){const sd=b.steps.filter(x=>x.done).length,h=Math.round(66+Math.min(b.dur,240)*.42);
- return `<div class="blk ${b.done?'done':''} ${cur?'cur':''}" style="--c:${ac(b.area)};min-height:${h}px"><div class="bt"><span>${fromMin(s)}</span>${b.dur>=30?`<small>${fromMin(e)}</small>`:''}</div><div class="bpill"><span class="bic">${ic(b.icon)}</span></div>
- <div class="bb" data-act="${b.k==='t'?'editTask':'editRoutine'}" data-id="${b.id}"><small>${fromMin(s)} – ${fromMin(e)} · ${fmtH(b.dur)}${b.k==='r'?' · rotina':''}</small><b>${esc(b.title)}</b>${b.place?`<small>${ic('pin')}${esc(b.place)}</small>`:''}${b.steps.length?`<small class="stp">${ic('tasks')}${sd}/${b.steps.length} passos</small>`:''}${cur?`<div class="bar nowbar"><i style="width:${Math.round((nowM-s)/(e-s)*100)}%"></i></div><small class="left">agora · faltam ${fmtH(e-nowM)}</small>`:''}</div>
- <div class="bact"><button class="chk ${b.done?'on':''}" data-act="blk" data-k="${b.k}" data-id="${b.id}" data-d="${ds}" aria-label="${b.done?'Desmarcar':'Concluir'} ${esc(b.title)}">${ic('chk')}</button>${b.done?'':`<button class="x play" data-act="focus" data-k="${b.k}" data-id="${b.id}" data-d="${ds}" aria-label="Iniciar foco em ${esc(b.title)}">${ic('play')}</button>`}</div></div>`}
-function vDay(){const ds=ui.day,d=pd(ds),ts=ymd(today()),isT=ds===ts,ws=monStart(d),{tl,un}=dayBlocks(ds),nw=new Date(),nowM=nw.getHours()*60+nw.getMinutes();
+ return `<div class="blk ${b.done?'done':''} ${cur?'cur':''} ${b.k==='g'?'gblk':''}" style="--c:${b.color||ac(b.area)};min-height:${h}px"><div class="bt"><span>${fromMin(s)}</span>${b.dur>=30?`<small>${fromMin(e)}</small>`:''}</div><div class="bpill"><span class="bic">${ic(b.icon)}</span></div>
+ <div class="bb" data-act="${b.k==='t'?'editTask':b.k==='r'?'editRoutine':'gEv'}" data-id="${b.id}"><small>${fromMin(s)} – ${fromMin(e)} · ${fmtH(b.dur)}${b.k==='r'?' · rotina':b.k==='g'?' · Google Agenda':''}</small><b>${esc(b.title)}</b>${b.place?`<small>${ic('pin')}${esc(b.place)}</small>`:''}${b.steps.length?`<small class="stp">${ic('tasks')}${sd}/${b.steps.length} passos</small>`:''}${cur?`<div class="bar nowbar"><i style="width:${Math.round((nowM-s)/(e-s)*100)}%"></i></div><small class="left">agora · faltam ${fmtH(e-nowM)}</small>`:''}</div>
+ <div class="bact">${b.k==='g'?'<span class="gtag" title="Google Agenda">G</span>':`<button class="chk ${b.done?'on':''}" data-act="blk" data-k="${b.k}" data-id="${b.id}" data-d="${ds}" aria-label="${b.done?'Desmarcar':'Concluir'} ${esc(b.title)}">${ic('chk')}</button>${b.done?'':`<button class="x play" data-act="focus" data-k="${b.k}" data-id="${b.id}" data-d="${ds}" aria-label="Iniciar foco em ${esc(b.title)}">${ic('play')}</button>`}`}</div></div>`}
+function vDay(){gEnsure(ymd(monStart(pd(ui.day))),ymd(addD(monStart(pd(ui.day)),6)));const ds=ui.day,d=pd(ds),ts=ymd(today()),isT=ds===ts,ws=monStart(d),{tl,un}=dayBlocks(ds),nw=new Date(),nowM=nw.getHours()*60+nw.getMinutes();
  const strip=[...Array(7)].map((_,i)=>{const x=addD(ws,i),k=ymd(x),has=S.tasks.some(t=>t.date===k&&t.time)||S.routines.some(r=>r.time&&(r.days||[]).includes(x.getDay()));return `<button class="wd ${k===ds?'on':''} ${k===ts?'td':''}" data-act="dsel" data-d="${k}" aria-label="${dayLong(x)}"><span>${DOWc[x.getDay()]}</span><b>${x.getDate()}</b>${has?'<i></i>':'<i class="no"></i>'}</button>`}).join('');
  let rows='',prevEnd=null,nowPut=!isT;
  tl.forEach(b=>{const st=toMin(b.time),en=st+b.dur;
@@ -683,7 +686,7 @@ function vDay(){const ds=ui.day,d=pd(ds),ts=ymd(today()),isT=ds===ts,ws=monStart
   rows+=blockHTML(b,ds,st,en,cur,nowM);prevEnd=Math.max(prevEnd??0,en)});
  if(!nowPut)rows+=nowLine(nowM);
  const hab=S.habits.map(h=>{const on=(h.done||[]).includes(ds);return `<button class="uchip ${on?'on':''}" style="--c:${ac(h.area)}" data-act="hchk" data-id="${h.id}" data-d="${ds}" ${ds>ts?'disabled':''} aria-pressed="${on}"><span class="uic">${ic(on?'chk':aIcon(h.area))}</span><span>${esc(h.title)}</span></button>`}).join('');
- const unt=un.map(b=>`<button class="uchip ${b.done?'on':''}" style="--c:${ac(b.area)}" data-act="blk" data-k="${b.k}" data-id="${b.id}" data-d="${ds}" aria-pressed="${b.done}"><span class="uic">${ic(b.done?'chk':b.icon)}</span><span>${esc(b.title)}</span></button>`).join('');
+ const unt=un.map(b=>`<button class="uchip ${b.done?'on':''}" style="--c:${b.color||ac(b.area)}" data-act="${b.k==='g'?'gEv':'blk'}" data-k="${b.k}" data-id="${b.id}" data-d="${ds}" aria-pressed="${b.done}"><span class="uic">${ic(b.done?'chk':b.icon)}</span><span>${esc(b.title)}</span></button>`).join('');
  const nextSlot=isT?fromMin(Math.ceil(nowM/15)*15):'09:00';
  return topbar(isT?'Meu dia':cap(DOWL[d.getDay()]),`${d.getDate()} de ${MES[d.getMonth()]} · ${tl.length} ${tl.length===1?'bloco':'blocos'} na linha do tempo`,`<button class="btn ghost" data-act="plan">${ic('spark')}<span>Planejar com texto</span></button><button class="btn pri" data-act="newTask" data-date="${ds}" data-time="${nextSlot}">${ic('plus')}<span>Bloco</span></button>`)+
  `<div class="dgrid"><section class="card"><div class="wstrip"><button class="icon-btn sm" data-act="dWeek" data-v="-7" aria-label="Semana anterior">${ic('l')}</button><div class="wds">${strip}</div><button class="icon-btn sm" data-act="dWeek" data-v="7" aria-label="Próxima semana">${ic('r')}</button></div>
@@ -721,7 +724,7 @@ function planModal(prefill='',fromInbox=false){let parsed=[];
  <div class="inrow" style="flex-wrap:wrap"><button type="button" class="icon-btn mic" data-act="mic" data-for="planTxt" aria-label="Ditar por voz">${ic('mic')}</button><button type="button" class="btn ghost" id="pLocal">Organizar</button><button type="button" class="btn ghost" id="pAI">${ic('spark')}Organizar com IA</button></div><div id="planPrev" class="f"></div>`,
  fd=>{const pick=new Set(fd.getAll('pick').map(Number)),sel=parsed.filter((_,i)=>pick.has(i));if(!sel.length){toast('Organize o texto e escolha os blocos');return false}
   let o=minOrder();sel.forEach(b=>S.tasks.push({id:uid(),title:b.title,notes:'',priority:'media',area:b.area,status:'todo',date:b.date,time:b.time,dur:b.dur,icon:b.icon,place:'',steps:[],order:--o,doneAt:null}));
-  if(fromInbox)S.inbox=[];ui.day=sel[0].date;commit('tasks','inbox');toast(`${sel.length} ${sel.length===1?'bloco adicionado':'blocos adicionados'}`);if(view!=='dia')location.hash='dia'},null,'Adicionar ao dia');
+  if(fromInbox)S.inbox=[];ui.day=sel[0].date;if(gOn()&&S.prefs.gcal.auto&&S.prefs.gcal.write)S.tasks.slice(-sel.length).forEach(gPush);commit('tasks','inbox');toast(`${sel.length} ${sel.length===1?'bloco adicionado':'blocos adicionados'}`);if(view!=='dia')location.hash='dia'},null,'Adicionar ao dia');
  const show=list=>{parsed=list;$('#planPrev').innerHTML=list.length?`<h4 class="mini-h" style="margin:4px 0 0">Prévia: desmarque o que não quiser</h4>${list.map((b,i)=>`<label class="ck pv"><input type="checkbox" name="pick" value="${i}" checked><span class="uic sm" style="--c:${ac(b.area)}">${ic(b.icon)}</span><span><b>${esc(b.time)}–${fromMin(toMin(b.time)+b.dur)}</b> ${esc(b.title)}${b.date!==ui.day?` <small class="muted">(${fmtD(b.date)})</small>`:''}</span></label>`).join('')}`:'<p class="late" style="margin:0">Não consegui entender nenhum item. Tente uma coisa por linha.</p>'};
  $('#pLocal').onclick=()=>show(localPlan($('#planTxt').value,ui.day));
  $('#pAI').onclick=async e=>{const btn=e.currentTarget,txt=$('#planTxt').value.trim();if(!txt){bad($('#planTxt'));return}btn.disabled=true;btn.textContent='Organizando…';
@@ -783,14 +786,16 @@ function taskModal(id,pre={}){const t=id?S.tasks.find(x=>x.id===id):{title:pre.t
  <div class="row2"><label>Duração (min)<input type="number" name="dur" min="5" step="5" inputmode="numeric" value="${+t.dur||30}"></label><span></span></div>
  <div class="lbl">Ícone na linha do tempo${iconPick(t.icon)}</div>
  <label>Local<input name="place" value="${esc(t.place)}" placeholder="Ex.: Academia, online, casa"></label>
+${gOn()&&S.prefs.gcal.write?`<label class="ck"><input type="checkbox" name="gsync" ${(id?!!t.gid:!!S.prefs.gcal.auto)?'checked':''}>Salvar no Google Agenda (quando tiver data)</label>`:''}
  <label>Passo a passo (um por linha)<textarea name="steps" rows="3" placeholder="Ex.: Separar a roupa&#10;Pegar chaves e celular">${esc((t.steps||[]).map(x=>x.t).join('\n'))}</textarea></label>
  <label>Notas<textarea name="notes" rows="3">${esc(t.notes)}</textarea></label>`,
  (fd,f)=>{const title=String(fd.get('title')||'').trim();if(!title)return bad(f.elements.title);
   const o={title,notes:String(fd.get('notes')||'').trim(),priority:fd.get('priority')||'media',area:fd.get('area'),status:fd.get('status'),date:fd.get('date')||'',time:fd.get('time')||'',place:String(fd.get('place')||'').trim(),dur:Math.max(5,+fd.get('dur')||30),icon:fd.get('icon')||'',steps:parseSteps(fd.get('steps'),id&&(S.tasks.find(q=>q.id===id)||{}).steps)};
   if(id){const x=S.tasks.find(q=>q.id===id);if(x){if(o.status==='done'&&x.status!=='done')x.doneAt=ymd(today());if(o.status!=='done')x.doneAt=null;Object.assign(x,o)}}
   else S.tasks.push({id:uid(),...o,order:minOrder()-1,doneAt:o.status==='done'?ymd(today()):null});
+  if(gOn()&&S.prefs.gcal.write){const tk=id?S.tasks.find(q=>q.id===id):S.tasks[S.tasks.length-1];if(tk){tk.noG=!fd.get('gsync');gPush(tk)}}
   commit('tasks');toast(id?'Tarefa atualizada':'Tarefa criada');pre.after&&pre.after()},
- id?()=>{const b=snapK('tasks');S.tasks=S.tasks.filter(x=>x.id!==id);commit('tasks');toast('Tarefa excluída',()=>restore(b))}:null)}
+ id?()=>{const b=snapK('tasks'),old=S.tasks.find(x=>x.id===id);if(old&&old.gid)gDel(old.gid);S.tasks=S.tasks.filter(x=>x.id!==id);commit('tasks');toast('Tarefa excluída',()=>restore(b))}:null)}
 function routineModal(id){const r=id?S.routines.find(x=>x.id===id):{title:'',area:'saude',days:[],time:'',place:'',track:{h:true,km:false}};if(!r)return;
  openModal(id?'Editar rotina':'Nova rotina',`<label>Nome<input name="title" value="${esc(r.title)}" placeholder="Ex.: Corrida, Estudo, Aula de inglês" maxlength="80"></label>
  <div class="lbl">Dias da semana<div class="chips">${[1,2,3,4,5,6,0].map(w=>`<label class="rb"><input type="checkbox" name="days" value="${w}" ${(r.days||[]).includes(w)?'checked':''}><span>${DOWc[w]}</span></label>`).join('')}</div></div>
@@ -840,10 +845,12 @@ function settingsModal(){
  openModal('Configurações',`<label>Seu nome<input name="name" value="${esc(S.prefs.name||'')}" placeholder="Como quer ser chamada(o)?" maxlength="40"></label>
  <div class="lbl">Tema<div class="seg">${radio('theme',{'':'Automático',light:'Claro',dark:'Escuro'},S.prefs.theme||'')}</div></div>
  ${NATIVE?`<div class="box"><b>Avisos do Meu dia</b><label class="ck"><input type="checkbox" name="nfOn" id="nfOn" ${(S.prefs.notif||{}).on?'checked':''}>Avisar quando cada bloco for começar</label><label>Avisar com antecedência<select name="nfLead">${[0,5,10,15,30].map(m=>`<option value="${m}" ${+((S.prefs.notif||{}).lead||0)===m?'selected':''}>${m?m+' minutos antes':'Na hora'}</option>`).join('')}</select></label><button type="button" class="link" id="nfExact" style="justify-self:start">Avisos chegando atrasados? Permitir horário exato</button></div>
+ <div class="box"><b>Google Agenda</b><p>Mostra os eventos do Google Agenda (sincronizado neste celular) no Meu dia, na Agenda e no Início, e pode salvar suas tarefas lá.</p><label class="ck"><input type="checkbox" name="gOn" id="gOn" ${gOn()?'checked':''}>Conectar ao Google Agenda</label><div id="gCals" class="f"></div></div>
  <div class="box"><b>Samsung Health</b><p>O app lê seus treinos (tempo e distância) pelo Health Connect, onde o Samsung Health compartilha os dados. Depois da primeira vez, sincroniza sozinho ao abrir o app.</p><p style="font-size:13px">No Samsung Health: Configurações › Health Connect › ative o compartilhamento.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn pri" data-act="hcSync">${ic('up')}Sincronizar agora</button><button type="button" class="btn ghost" data-act="hcOpen">Abrir Health Connect</button>${S.prefs.hcMap?'<button type="button" class="btn ghost" data-act="hcReset">Refazer escolhas</button>':''}</div>${S.prefs.hcLast?`<small class="muted">Última sincronização: ${new Date(S.prefs.hcLast).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</small>`:''}<div><button type="button" class="link" data-act="import">Ou importar um arquivo CSV</button></div></div>`:`<div class="box"><b>Samsung Health</b><p>Importe treinos (tempo e distância) do arquivo exportado pelo app.</p><div><button type="button" class="btn ghost" data-act="import">${ic('up')}Importar arquivo</button></div></div>`}
  <div class="box"><b>Backup</b><p>${DB?'Seus dados ficam salvos na sua conta e aparecem no celular e no computador.':NATIVE?'Seus dados estão salvos neste celular. Para trazer o que você já tem na versão web: lá, em Configurações, toque em “Copiar backup”; aqui, cole no campo abaixo e toque em “Restaurar backup”.':'Seus dados estão salvos só neste navegador.'} Guarde uma cópia de vez em quando.</p><div><button type="button" class="btn ghost" id="cpy">Copiar backup</button></div><textarea id="rst" rows="3" placeholder="Para restaurar, cole aqui um backup copiado" aria-label="Backup para restaurar"></textarea><div><button type="button" class="btn ghost" id="rstb">Restaurar backup</button></div></div>
  <div><button type="button" class="btn danger" id="wipe">Apagar todos os dados</button></div>`,
- fd=>{S.prefs.name=String(fd.get('name')||'').trim().slice(0,40);S.prefs.theme=fd.get('theme')||'';if(NATIVE)S.prefs.notif={on:!!fd.get('nfOn'),lead:+fd.get('nfLead')||0};commit('prefs')});
+ fd=>{S.prefs.name=String(fd.get('name')||'').trim().slice(0,40);S.prefs.theme=fd.get('theme')||'';if(NATIVE){S.prefs.notif={on:!!fd.get('nfOn'),lead:+fd.get('nfLead')||0};const g=S.prefs.gcal||{};S.prefs.gcal={...g,on:!!fd.get('gOn')};if($('#gCals [name=gWrite]')){S.prefs.gcal.cals=fd.getAll('gcal');S.prefs.gcal.write=fd.get('gWrite')||'';S.prefs.gcal.auto=!!fd.get('gAuto')}gReset()}commit('prefs')});
+ if(NATIVE){const gb=$('#gOn');if(gb){gb.onchange=()=>{if(gb.checked)gSettings();else $('#gCals').innerHTML=''};if(gb.checked)gSettings()}}
  if(NATIVE){const cb=$('#nfOn');cb&&(cb.onchange=()=>{if(cb.checked){const LN=plug('LocalNotifications');LN&&LN.requestPermissions().then(r=>{if(r&&r.display&&r.display!=='granted'){cb.checked=false;toast('Permita as notificações do em.dia nas configurações do Android')}}).catch(()=>{})}});
   const ex=$('#nfExact');ex&&(ex.onclick=()=>{const LN=plug('LocalNotifications');LN&&LN.changeExactNotificationSetting&&LN.changeExactNotificationSetting().catch(()=>{})})}
  $('#cpy').onclick=async()=>{const j=JSON.stringify(S);try{await navigator.clipboard.writeText(j);toast('Backup copiado')}catch(e){const r=$('#rst');r.value=j;r.select();toast('Selecione e copie o texto do campo')}};
@@ -956,6 +963,7 @@ document.addEventListener('click',e=>{if(e.target.closest('.morel a'))setTimeout
   case'planInbox':planModal(S.inbox.map(x=>x.t).join('\n'),true);break;
   case'plan':planModal();break;
   case'hcSync':hcSync(true);break;
+  case'gEv':toast('Evento do Google Agenda: para mudar, use o app Google Agenda');break;
   case'hcOpen':{const H=plug('HealthPlugin');H&&H.openHealthConnectSettings().catch(()=>H.showHealthConnectInPlayStore().catch(()=>{}));break}
   case'hcReset':delete S.prefs.hcMap;commit('prefs');closeModal();hcSync(true);break;
   case'import':importModal();break;
@@ -976,12 +984,47 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#ov').classList.
 addEventListener('hashchange',route);
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(!S.prefs.theme)render()});
 
+/* ---------- Google Agenda (calendário do celular) ---------- */
+const GEV={},gLoaded=new Set();let gBusy=false;
+const gOn=()=>!!(NATIVE&&S.prefs.gcal&&S.prefs.gcal.on);
+const gCal=()=>plug('CapacitorCalendar');
+const gColor=c=>/^#[0-9a-f]{6}/i.test(String(c||''))?String(c).slice(0,7):'#4285f4';
+const gDay=ds=>gOn()?(GEV[ds]||[]):[];
+function gReset(){Object.keys(GEV).forEach(k=>delete GEV[k]);gLoaded.clear()}
+function gEnsure(a,b){if(!gOn()||gBusy)return;const need=[];for(let d=pd(a);ymd(d)<=b;d=addD(d,1))if(!gLoaded.has(ymd(d)))need.push(ymd(d));if(!need.length)return;
+ const g=S.prefs.gcal,C=gCal();if(!C||(Array.isArray(g.cals)&&!g.cals.length)){need.forEach(k=>{GEV[k]=[];gLoaded.add(k)});return}
+ gBusy=true;const from=pd(need[0]).getTime(),to=addD(pd(need[need.length-1]),1).getTime(),cc=g.colors||{};
+ C.listEventsInRange({from,to,...(Array.isArray(g.cals)?{calendarIds:g.cals}:{})}).then(r=>{need.forEach(k=>{GEV[k]=[];gLoaded.add(k)});const mine=new Set(S.tasks.map(t=>t.gid).filter(Boolean));
+  ((r&&r.result)||[]).forEach(e=>{if(mine.has(String(e.id))||mine.has(String(e.masterId)))return;const col=gColor(e.color||cc[e.calendarId]),title=String(e.title||'(sem título)'),place=e.location||'';
+   if(e.isAllDay){const s=new Date(e.startDate),en=new Date(e.endDate||e.startDate);let d=new Date(s.getUTCFullYear(),s.getUTCMonth(),s.getUTCDate());const end=new Date(en.getUTCFullYear(),en.getUTCMonth(),en.getUTCDate());let i=0;do{const k=ymd(d);if(GEV[k])GEV[k].push({id:String(e.id),title,allDay:true,color:col,place});d=addD(d,1)}while(d<end&&++i<62)}
+   else{const s=new Date(e.startDate),en=new Date(e.endDate||e.startDate),k=ymd(s);if(!GEV[k])return;const st=s.getHours()*60+s.getMinutes(),et=ymd(en)===k?en.getHours()*60+en.getMinutes():1440;GEV[k].push({id:String(e.id),title,time:fromMin(st),dur:Math.max(15,et-st),color:col,place})}});
+  gBusy=false;render()}).catch(()=>{gBusy=false;need.forEach(k=>{GEV[k]=GEV[k]||[];gLoaded.add(k)})})}
+async function gSettings(){const box=$('#gCals'),C=gCal();if(!box||!C)return;box.innerHTML='<small class="muted">Carregando agendas…</small>';
+ try{const p=await C.requestFullCalendarAccess();if(p&&p.result&&p.result!=='granted'){box.innerHTML='<small class="late">Permita o acesso à agenda nas configurações do Android para conectar.</small>';return}
+  const r=await C.listCalendars(),cals=((r&&r.result)||[]).filter(c=>c.visible!==false),g=S.prefs.gcal||{},sel=Array.isArray(g.cals)?new Set(g.cals.map(String)):null,colors={};
+  cals.forEach(c=>colors[c.id]=gColor(c.color));S.prefs.gcal={...g,colors};
+  const wr=cals.filter(c=>c.allowsContentModifications!==false),def=g.write||((wr.find(c=>c.title&&c.title===c.accountName)||wr.find(c=>/@/.test(c.accountName||''))||wr[0]||{}).id)||'';
+  box.innerHTML=cals.length?`<div class="lbl">Agendas para mostrar${cals.map(c=>`<label class="ck"><input type="checkbox" name="gcal" value="${esc(c.id)}" ${!sel||sel.has(String(c.id))?'checked':''}><span class="dot" style="--c:${gColor(c.color)}"></span>${esc(c.title||'Agenda')}${c.accountName&&c.accountName!==c.title?` <small class="muted">${esc(c.accountName)}</small>`:''}</label>`).join('')}</div>
+  <label>Salvar minhas tarefas na agenda<select name="gWrite">${wr.map(c=>`<option value="${esc(c.id)}" ${String(c.id)===String(def)?'selected':''}>${esc(c.title||'Agenda')}${c.accountName?' · '+esc(c.accountName):''}</option>`).join('')}</select></label>
+  <label class="ck"><input type="checkbox" name="gAuto" ${g.auto?'checked':''}>Salvar automaticamente no Google Agenda toda tarefa com data</label>`:'<small class="muted">Nenhuma agenda encontrada. Confira se sua conta Google está sincronizando a agenda neste celular.</small>'}
+ catch(e){box.innerHTML='<small class="late">Não consegui ler as agendas do celular.</small>'}}
+function gDel(id){const C=gCal();if(C&&id)C.deleteEvent({id:String(id)}).catch(()=>{})}
+async function gPush(t){const C=gCal(),g=S.prefs.gcal||{};if(!C||!gOn()||!g.write||!t)return;
+ try{if(!t.date||t.noG){if(t.gid){gDel(t.gid);t.gid=null;persist('tasks')}return}
+  const[y,m,d]=t.date.split('-').map(Number);let when;
+  if(t.time){const s=pd(t.date);s.setMinutes(toMin(t.time));when={startDate:s.getTime(),endDate:s.getTime()+(+t.dur||30)*6e4,isAllDay:false}}
+  else when={startDate:Date.UTC(y,m-1,d),endDate:Date.UTC(y,m-1,d+1),isAllDay:true};
+  const base={title:t.title,...when,...(t.place?{location:t.place}:{}),...(t.notes?{description:t.notes}:{})};
+  if(t.gid){try{await C.modifyEvent({id:String(t.gid),...base});return}catch(e){t.gid=null}}
+  const r=await C.createEvent({...base,calendarId:String(g.write)});if(r&&r.id){t.gid=String(r.id);persist('tasks')}
+ }catch(e){}finally{gReset();render()}}
+
 /* ---------- app Android: avisos, Health Connect, salvamento ---------- */
 const hashS=s=>{let h=7;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return Math.abs(h)%2000000000+1};
 function schedNotifs(){if(!NATIVE)return;clearTimeout(schedNotifs.t);schedNotifs.t=setTimeout(async()=>{const LN=plug('LocalNotifications');if(!LN)return;
  try{const p=await LN.getPending();if(p&&p.notifications&&p.notifications.length)await LN.cancel({notifications:p.notifications.map(n=>({id:n.id}))})}catch(e){}
  const nf=S.prefs.notif||{};if(!nf.on)return;const lead=+nf.lead||0,now=Date.now(),list=[];
- for(let i=0;i<4;i++){const ds=ymd(addD(today(),i));dayBlocks(ds).tl.forEach(b=>{if(b.done)return;const at=pd(ds);at.setMinutes(toMin(b.time)-lead);if(at.getTime()<now+30000)return;
+ for(let i=0;i<4;i++){const ds=ymd(addD(today(),i));dayBlocks(ds).tl.forEach(b=>{if(b.done||b.k==='g')return;const at=pd(ds);at.setMinutes(toMin(b.time)-lead);if(at.getTime()<now+30000)return;
   list.push({id:hashS(b.k+b.id+ds),title:b.title,body:lead?`Começa às ${b.time} (em ${lead} min) · ${fmtH(b.dur)}`:`Agora: ${b.time} – ${fromMin(toMin(b.time)+b.dur)}`,schedule:{at,allowWhileIdle:true}})})}
  list.sort((a,b)=>a.schedule.at-b.schedule.at);try{if(list.length)await LN.schedule({notifications:list.slice(0,60)})}catch(e){}},1500)}
 const HCT={RUNNING:'Corrida',RUNNING_TREADMILL:'Corrida',WALKING:'Caminhada',BIKING:'Ciclismo',BIKING_STATIONARY:'Bike ergométrica',STRENGTH_TRAINING:'Musculação',WEIGHTLIFTING:'Musculação',YOGA:'Yoga',PILATES:'Pilates',SWIMMING_POOL:'Natação',SWIMMING_OPEN_WATER:'Natação',HIKING:'Trilha',HIGH_INTENSITY_INTERVAL_TRAINING:'HIIT',ELLIPTICAL:'Elíptico',DANCING:'Dança',STRETCHING:'Alongamento',CALISTHENICS:'Calistenia',EXERCISE_CLASS:'Aula de exercício',OTHER:'Exercício'};
@@ -1009,7 +1052,7 @@ if(NATIVE){
   const o=JSON.parse(r.value);KEYS.forEach(k=>{if(o[k]!=null)S[k]=o[k]});sortLogs();normFood();try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}render();schedNotifs()}).catch(()=>{});
  let lastAuto=0;const auto=()=>{if(S.prefs.hcMap&&Date.now()-lastAuto>30*6e4){lastAuto=Date.now();hcSync(false)}};
  setTimeout(()=>{schedNotifs();auto()},2500);
- document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){render();schedNotifs();auto()}});
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){gReset();render();schedNotifs();auto()}});
 }
 
 /* ---------- boot ---------- */
