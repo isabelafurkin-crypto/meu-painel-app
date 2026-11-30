@@ -1,6 +1,6 @@
 {
   "appId": "com.meupainel.app",
-  "appName": "Meu Painel",
+  "appName": "em.dia",
   "webDir": "www",
   "android": { "backgroundColor": "#fcf2f9" },
   "plugins": {

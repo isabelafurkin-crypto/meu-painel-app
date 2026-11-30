@@ -39,18 +39,18 @@ jobs:
           ./gradlew assembleDebug --no-daemon --stacktrace
 
       - name: Renomear APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk MeuPainel.apk
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk emdia.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: MeuPainel-apk
-          path: MeuPainel.apk
+          name: emdia-apk
+          path: emdia.apk
 
       - name: Publicar versão para download
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.${{ github.run_number }}
-          name: Meu Painel 1.${{ github.run_number }}
-          body: Baixe o arquivo MeuPainel.apk abaixo e abra no celular para instalar ou atualizar.
-          files: MeuPainel.apk
+          name: em.dia 1.${{ github.run_number }}
+          body: Baixe o arquivo emdia.apk abaixo e abra no celular para instalar ou atualizar.
+          files: emdia.apk
           make_latest: true

@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Meu Painel</string>
-    <string name="title_activity_main">Meu Painel</string>
+    <string name="app_name">em.dia</string>
+    <string name="title_activity_main">em.dia</string>
     <string name="package_name">com.meupainel.app</string>
     <string name="custom_url_scheme">com.meupainel.app</string>
 </resources>

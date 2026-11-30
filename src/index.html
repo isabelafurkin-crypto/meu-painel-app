@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Meu Painel</title>
+<title>em.dia</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -21,7 +21,7 @@ h1,h2,h3{text-wrap:balance}
 .app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
 .side{position:sticky;top:0;height:100vh;background:var(--side);padding:22px 14px;display:flex;flex-direction:column;gap:6px;border-right:1px solid var(--line);overflow:auto}
 .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;margin:0 8px 16px}
-.logo i{width:34px;height:34px;border-radius:11px;background:var(--grad);display:grid;place-items:center;color:#fff}.logo svg{width:18px;height:18px}
+.logo i{width:34px;height:34px;border-radius:11px;background:var(--grad);display:grid;place-items:center;color:#fff}.logo svg{width:18px;height:18px}.logo b{color:var(--pink)}
 .newbtn{margin:0 4px 14px}
 .nav{display:grid;gap:4px}
 .nav a,.navbtn{display:flex;align-items:center;gap:12px;padding:0 14px;min-height:46px;border-radius:14px;color:var(--muted);text-decoration:none;font:inherit;font-weight:500;background:none;border:0;cursor:pointer;width:100%;text-align:left}
@@ -303,7 +303,7 @@ button:disabled{opacity:.4;cursor:default}
 <body>
 <div class="app">
  <aside class="side">
-  <div class="logo"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></i>Meu Painel</div>
+  <div class="logo"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></i><span>em<b>.</b>dia</span></div>
   <button class="btn pri newbtn" data-act="newTask">+ Nova tarefa</button>
   <nav class="nav" id="nav"></nav>
   <div class="sideb">
@@ -843,7 +843,7 @@ function settingsModal(){
  <div class="box"><b>Backup</b><p>${DB?'Seus dados ficam salvos na sua conta e aparecem no celular e no computador.':NATIVE?'Seus dados estão salvos neste celular. Para trazer o que você já tem na versão web: lá, em Configurações, toque em “Copiar backup”; aqui, cole no campo abaixo e toque em “Restaurar backup”.':'Seus dados estão salvos só neste navegador.'} Guarde uma cópia de vez em quando.</p><div><button type="button" class="btn ghost" id="cpy">Copiar backup</button></div><textarea id="rst" rows="3" placeholder="Para restaurar, cole aqui um backup copiado" aria-label="Backup para restaurar"></textarea><div><button type="button" class="btn ghost" id="rstb">Restaurar backup</button></div></div>
  <div><button type="button" class="btn danger" id="wipe">Apagar todos os dados</button></div>`,
  fd=>{S.prefs.name=String(fd.get('name')||'').trim().slice(0,40);S.prefs.theme=fd.get('theme')||'';if(NATIVE)S.prefs.notif={on:!!fd.get('nfOn'),lead:+fd.get('nfLead')||0};commit('prefs')});
- if(NATIVE){const cb=$('#nfOn');cb&&(cb.onchange=()=>{if(cb.checked){const LN=plug('LocalNotifications');LN&&LN.requestPermissions().then(r=>{if(r&&r.display&&r.display!=='granted'){cb.checked=false;toast('Permita as notificações do Meu Painel nas configurações do Android')}}).catch(()=>{})}});
+ if(NATIVE){const cb=$('#nfOn');cb&&(cb.onchange=()=>{if(cb.checked){const LN=plug('LocalNotifications');LN&&LN.requestPermissions().then(r=>{if(r&&r.display&&r.display!=='granted'){cb.checked=false;toast('Permita as notificações do em.dia nas configurações do Android')}}).catch(()=>{})}});
   const ex=$('#nfExact');ex&&(ex.onclick=()=>{const LN=plug('LocalNotifications');LN&&LN.changeExactNotificationSetting&&LN.changeExactNotificationSetting().catch(()=>{})})}
  $('#cpy').onclick=async()=>{const j=JSON.stringify(S);try{await navigator.clipboard.writeText(j);toast('Backup copiado')}catch(e){const r=$('#rst');r.value=j;r.select();toast('Selecione e copie o texto do campo')}};
  $('#rstb').onclick=()=>{try{const o=JSON.parse($('#rst').value);if(!o||!Array.isArray(o.tasks))throw 0;const bs=KEYS.map(snapK);KEYS.forEach(k=>{if(o[k]!=null)S[k]=o[k]});normFood();closeModal();commit(...KEYS);toast('Backup restaurado',()=>restore(...bs))}catch(e){toast('Esse texto não é um backup válido')}};
@@ -1001,7 +1001,7 @@ async function hcSync(interactive){const H=plug('HealthPlugin');if(!H||hcBusy)re
   const map=S.prefs.hcMap||{},unknown=[...new Set(sess.map(s=>s.type))].filter(t=>!(t in map));
   if(unknown.length&&interactive){hcMapModal(sess,unknown);return}
   const n=hcApply(sess,map);S.prefs.hcLast=Date.now();commit('prefs','logs');if(interactive||n)toast(n?`${n} ${n===1?'treino importado':'treinos importados'} do Samsung Health`:'Nenhum treino novo no Samsung Health');
- }catch(e){if(interactive)toast('Não consegui ler o Health Connect. Confira as permissões do Meu Painel lá.')}
+ }catch(e){if(interactive)toast('Não consegui ler o Health Connect. Confira as permissões do em.dia lá.')}
  finally{hcBusy=false}}
 if(NATIVE){
  const p=plug('Preferences');p&&p.get({key:'state'}).then(r=>{if(!r||!r.value)return;const empty=!S.tasks.length&&!S.habits.length&&!S.routines.length&&!S.goals.length&&!Object.keys(S.food.days).length;if(!empty)return;

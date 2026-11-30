@@ -1,7 +1,7 @@
 {
   "name": "meu-painel-app",
   "version": "1.0.0",
-  "description": "Meu Painel: app Android",
+  "description": "em.dia: app Android",
   "scripts": {
     "build": "node build-www.mjs",
     "sync": "node build-www.mjs && npx cap sync android"
