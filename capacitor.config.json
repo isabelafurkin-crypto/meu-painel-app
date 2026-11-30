@@ -1,0 +1,10 @@
+{
+  "appId": "com.meupainel.app",
+  "appName": "Meu Painel",
+  "webDir": "www",
+  "android": { "backgroundColor": "#fcf2f9" },
+  "plugins": {
+    "SystemBars": { "insetsHandling": "css", "style": "DEFAULT" },
+    "LocalNotifications": { "smallIcon": "ic_stat_notify", "iconColor": "#EC4FA8" }
+  }
+}

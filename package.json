@@ -1,0 +1,25 @@
+{
+  "name": "meu-painel-app",
+  "version": "1.0.0",
+  "description": "Meu Painel: app Android",
+  "scripts": {
+    "build": "node build-www.mjs",
+    "sync": "node build-www.mjs && npx cap sync android"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@capacitor/android": "^8.3.7",
+    "@capacitor/core": "^8.3.7",
+    "@capacitor/local-notifications": "^8.3.1",
+    "@capacitor/preferences": "^8.0.1",
+    "@fontsource/poppins": "^5.3.0",
+    "capacitor-health": "^8.4.0",
+    "sortablejs": "^1.15.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.6.3"
+  },
+  "private": true
+}
