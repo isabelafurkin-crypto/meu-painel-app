@@ -508,6 +508,7 @@ function vHome(){gEnsure(ymd(today()),ymd(today()));const t=today(),ts=ymd(t),hr
  const empty=!S.habits.length&&!S.tasks.length&&!S.routines.length&&!S.goals.length&&!S.projects.length,C=2*Math.PI*48;
  const pl=(n,a,b)=>n===1?a:b;
  return topbar(`${greet}${S.prefs.name?', '+esc(S.prefs.name):''}`,cap(dayLong(t)),`<button class="btn pri" data-act="newTask">${ic('plus')}<span>Nova tarefa</span></button>`)+
+ (NATIVE&&S.prefs.gdrive&&S.prefs.gdrive.on&&S.prefs.gdrive.need?`<div class="note">O backup automático no Google Drive parou de funcionar. <button class="link" data-act="gdNow">Reconectar e salvar agora</button></div>`:'')+
  (bkDue()?`<div class="note">${S.prefs.bkLast?`Faz ${Math.floor((Date.now()-S.prefs.bkLast)/864e5)} dias desde o último backup na nuvem.`:'Você ainda não salvou um backup na nuvem.'} <button class="link" data-act="bkShare">Salvar no Google Drive</button></div>`:'')+
  (S.prefs.sample?`<div class="note">Você está vendo dados de exemplo. <button class="link" data-act="clearSample">Limpar exemplos</button></div>`:'')+
  (empty?`<div class="card onb"><div><h2>Seu painel está pronto</h2><p>Crie a primeira tarefa ou rotina, ou carregue exemplos para ver tudo funcionando.${NATIVE?' Já usa a versão web? Traga seus dados em Configurações › Restaurar backup.':''}</p></div><div class="acts">${NATIVE?'<button class="btn ghost" data-act="settings">Restaurar backup</button>':''}<button class="btn ghost" data-act="seed">Carregar exemplos</button><button class="btn pri" data-act="newTask">Criar tarefa</button></div></div>`:'')+
@@ -974,6 +975,7 @@ function settingsModal(){
  ${NATIVE?`<div class="box"><b>Avisos do Meu dia</b><label class="ck"><input type="checkbox" name="nfOn" id="nfOn" ${(S.prefs.notif||{}).on?'checked':''}>Avisar quando cada bloco for começar</label><label>Avisar com antecedência<select name="nfLead">${[0,5,10,15,30].map(m=>`<option value="${m}" ${+((S.prefs.notif||{}).lead||0)===m?'selected':''}>${m?m+' minutos antes':'Na hora'}</option>`).join('')}</select></label><button type="button" class="link" id="nfExact" style="justify-self:start">Avisos chegando atrasados? Permitir horário exato</button></div>
  <div class="box"><b>Google Agenda</b><p>Mostra os eventos do Google Agenda (sincronizado neste celular) no Meu dia, na Agenda e no Início, e pode salvar suas tarefas lá.</p><label class="ck"><input type="checkbox" name="gOn" id="gOn" ${gOn()?'checked':''}>Conectar ao Google Agenda</label><div id="gCals" class="f"></div></div>
  <div class="box"><b>Samsung Health</b><p>O app lê seus treinos (tempo e distância) pelo Health Connect, onde o Samsung Health compartilha os dados. Depois da primeira vez, sincroniza sozinho ao abrir o app.</p><p style="font-size:13px">No Samsung Health: Configurações › Health Connect › ative o compartilhamento.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn pri" data-act="hcSync">${ic('up')}Sincronizar agora</button><button type="button" class="btn ghost" data-act="hcOpen">Abrir Health Connect</button>${S.prefs.hcMap?'<button type="button" class="btn ghost" data-act="hcReset">Refazer escolhas</button>':''}</div>${S.prefs.hcLast?`<small class="muted">Última sincronização: ${new Date(S.prefs.hcLast).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</small>`:''}<div><button type="button" class="link" data-act="import">Ou importar um arquivo CSV</button></div></div>`:`<div class="box"><b>Samsung Health</b><p>Importe treinos (tempo e distância) do arquivo exportado pelo app.</p><div><button type="button" class="btn ghost" data-act="import">${ic('up')}Importar arquivo</button></div></div>`}
+ ${NATIVE&&GCLIENT?gdBox():''}
  <div class="box"><b>Backup</b><p>${DB?'Seus dados ficam salvos na sua conta e aparecem no celular e no computador.':NATIVE?'Seus dados estão salvos neste celular. Para trazer o que você já tem na versão web: lá, em Configurações, toque em “Copiar backup”; aqui, cole no campo abaixo e toque em “Restaurar backup”.':'Seus dados estão salvos só neste navegador.'} ${NATIVE?'Salve uma cópia na nuvem toda semana: toque no botão abaixo e escolha o Google Drive.':'Guarde uma cópia de vez em quando.'}</p>${NATIVE?`<div><button type="button" class="btn pri" data-act="bkShare">${ic('up')}Salvar backup no Google Drive</button></div>${S.prefs.bkLast?`<small class="muted">Último backup na nuvem: ${new Date(S.prefs.bkLast).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</small>`:''}`:''}<div><button type="button" class="btn ghost" id="cpy">Copiar backup como texto</button></div>
  <label>Restaurar de um arquivo de backup<input type="file" id="rstf" accept=".json,application/json,text/plain"></label>
  <textarea id="rst" rows="3" placeholder="Ou cole aqui um backup copiado" aria-label="Backup para restaurar"></textarea><div><button type="button" class="btn ghost" id="rstb">Restaurar backup</button></div></div>
@@ -983,7 +985,7 @@ function settingsModal(){
  if(NATIVE){const cb=$('#nfOn');cb&&(cb.onchange=()=>{if(cb.checked){const LN=plug('LocalNotifications');LN&&LN.requestPermissions().then(r=>{if(r&&r.display&&r.display!=='granted'){cb.checked=false;toast('Permita as notificações do em.dia nas configurações do Android')}}).catch(()=>{})}});
   const ex=$('#nfExact');ex&&(ex.onclick=()=>{const LN=plug('LocalNotifications');LN&&LN.changeExactNotificationSetting&&LN.changeExactNotificationSetting().catch(()=>{})})}
  $('#cpy').onclick=async()=>{const j=JSON.stringify(S);try{await navigator.clipboard.writeText(j);toast('Backup copiado')}catch(e){const r=$('#rst');r.value=j;r.select();toast('Selecione e copie o texto do campo')}};
- const doRestore=txt=>{try{const o=JSON.parse(txt);if(!o||!Array.isArray(o.tasks))throw 0;const bs=KEYS.map(snapK);KEYS.forEach(k=>{if(o[k]!=null)S[k]=o[k]});normFood();closeModal();commit(...KEYS);toast('Backup restaurado',()=>restore(...bs))}catch(e){toast('Esse não é um backup válido do em.dia')}};
+ const doRestore=restoreText;
  $('#rstb').onclick=()=>doRestore($('#rst').value);
  $('#rstf').onchange=async e=>{const fl=e.target.files&&e.target.files[0];if(!fl)return;try{doRestore(await fl.text())}catch(er){toast('Não consegui ler esse arquivo')}};
  $('#wipe').onclick=e=>{const b=e.currentTarget;if(b.dataset.ok){const bs=KEYS.map(snapK);S={prefs:{name:'',theme:S.prefs.theme},tasks:[],routines:[],logs:[],goals:[],projects:[],habits:[],food:defFood(),inbox:[],workouts:[],body:defBody()};closeModal();commit(...KEYS);toast('Dados apagados',()=>restore(...bs))}else{b.dataset.ok=1;b.textContent='Toque de novo para apagar tudo'}}}
@@ -1109,6 +1111,11 @@ document.addEventListener('click',e=>{if(e.target.closest('.morel a'))setTimeout
   case'bBy':bUI.by=b.dataset.v;render();break;
   case'bNew':bEntryModal();break;case'bEdit':bEntryModal(id);break;case'bList':bListModal();break;
   case'bkShare':shareBackup();break;
+  case'gdOn':gdBackup(true,true);break;
+  case'gdNow':gdBackup(true);break;
+  case'gdList':gdListModal();break;
+  case'gdOff':{const g=S.prefs.gdrive||{};S.prefs.gdrive={...g,on:false,need:false};commit('prefs');try{plug('SocialLogin').logout({provider:'google'}).catch(()=>{})}catch(e){}closeModal();toast('Backup automático desligado');break}
+  case'gdGet':gdRestore(b.dataset.id);break;
   case'seed':seed();break;case'clearSample':clearSample();break;
  }});
 document.addEventListener('change',e=>{const el=e.target;
@@ -1199,11 +1206,48 @@ if(NATIVE){
 }
 
 /* ---------- backup na nuvem (app) ---------- */
-const bkDue=()=>NATIVE&&!S.prefs.sample&&(S.tasks.length+S.habits.length+S.routines.length+S.workouts.length+S.body.entries.length+Object.keys(S.food.days).length)>0&&(!S.prefs.bkLast||Date.now()-S.prefs.bkLast>7*864e5);
+function restoreText(txt){try{const o=JSON.parse(txt);if(!o||!Array.isArray(o.tasks))throw 0;const bs=KEYS.map(snapK),gd=S.prefs.gdrive;KEYS.forEach(k=>{if(o[k]!=null)S[k]=o[k]});if(gd)S.prefs.gdrive=gd;normFood();closeModal();commit(...KEYS);toast('Backup restaurado',()=>restore(...bs))}catch(e){toast('Esse não é um backup válido do em.dia')}}
+const bkDue=()=>NATIVE&&!(S.prefs.gdrive&&S.prefs.gdrive.on)&&!S.prefs.sample&&(S.tasks.length+S.habits.length+S.routines.length+S.workouts.length+S.body.entries.length+Object.keys(S.food.days).length)>0&&(!S.prefs.bkLast||Date.now()-S.prefs.bkLast>7*864e5);
 async function shareBackup(){const FS=plug('Filesystem'),SH=plug('Share');if(!FS||!SH){toast('Atualize o app para salvar na nuvem');return}
  let uri;try{const w=await FS.writeFile({path:`emdia-backup-${ymd(today())}.json`,data:JSON.stringify(S),directory:'CACHE',encoding:'utf8'});uri=w.uri}catch(e){toast('Não consegui gerar o arquivo de backup');return}
  try{await SH.share({title:'Backup do em.dia',files:[uri],dialogTitle:'Salvar backup do em.dia'});S.prefs.bkLast=Date.now();commit('prefs');if($('#ov').classList.contains('open'))closeModal();toast('Backup enviado. Confira no Google Drive')}
  catch(e){if(!/cancel/i.test(String(e&&(e.message||e))))toast('Não consegui abrir o compartilhamento')}}
+
+/* ---------- backup automático no Google Drive (app) ---------- */
+const GCLIENT='__GCLIENT__'.startsWith('__')?'':'__GCLIENT__';
+const GSCOPE='https://www.googleapis.com/auth/drive.file',GAPI='https://www.googleapis.com';
+let gdInit=false,gdBusy=false,gdTok='';
+async function gdToken(interactive,fresh){const SL=plug('SocialLogin');if(!SL||!GCLIENT)throw{code:'nocfg'};
+ if(!gdInit){await SL.initialize({google:{webClientId:GCLIENT,mode:'online'}});gdInit=true}
+ if(!fresh){if(gdTok)return gdTok;try{const a=await SL.getAuthorizationCode({provider:'google'});if(a&&a.accessToken)return gdTok=a.accessToken}catch(e){}}
+ const r=await SL.login({provider:'google',options:interactive?{scopes:[GSCOPE],forceRefreshToken:true}:{scopes:[GSCOPE],style:'bottom',filterByAuthorizedAccounts:true,autoSelectEnabled:true,forceRefreshToken:true}});
+ const res=(r&&r.result)||{},t=res.accessToken&&res.accessToken.token;if(!t)throw{code:'notoken'};
+ if(res.profile&&res.profile.email)S.prefs.gdrive={...(S.prefs.gdrive||{}),email:res.profile.email};return gdTok=t}
+async function gdFetch(url,opt,interactive){for(let i=0;i<2;i++){const t=await gdToken(interactive,i>0);const r=await fetch(url,{...opt,headers:{...(opt&&opt.headers||{}),Authorization:'Bearer '+t}});if(r.status===401){gdTok='';continue}if(!r.ok)throw{code:'http',status:r.status};return r}throw{code:'auth'}}
+async function gdFolder(interactive){const g=S.prefs.gdrive||{};
+ if(g.folder){try{const f=await(await gdFetch(`${GAPI}/drive/v3/files/${g.folder}?fields=id,trashed`,{},interactive)).json();if(f&&!f.trashed)return g.folder}catch(e){if(e.code!=='http')throw e}}
+ const f=await(await gdFetch(`${GAPI}/drive/v3/files?fields=id`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'Backups em.dia',mimeType:'application/vnd.google-apps.folder'})},interactive)).json();
+ S.prefs.gdrive={...(S.prefs.gdrive||{}),folder:f.id};return f.id}
+async function gdBackup(interactive,turnOn){if(!NATIVE||!GCLIENT||gdBusy)return;gdBusy=true;
+ try{if(interactive)toast('Salvando no Google Drive…');const folder=await gdFolder(interactive),b='emdia'+Date.now(),now=new Date(),name=`emdia-backup-${ymd(now)}-${pad(now.getHours())}${pad(now.getMinutes())}.json`;
+  const body=`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({name,parents:[folder],mimeType:'application/json'})}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify(S)}\r\n--${b}--`;
+  await gdFetch(`${GAPI}/upload/drive/v3/files?uploadType=multipart&fields=id`,{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body},interactive);
+  try{const L=await(await gdFetch(`${GAPI}/drive/v3/files?q=${encodeURIComponent(`'${folder}' in parents and trashed=false`)}&orderBy=createdTime desc&pageSize=100&fields=files(id)`,{},interactive)).json();for(const f of (L.files||[]).slice(30))await gdFetch(`${GAPI}/drive/v3/files/${f.id}`,{method:'DELETE'},interactive)}catch(e){}
+  S.prefs.gdrive={...(S.prefs.gdrive||{}),on:true,need:false,last:Date.now()};S.prefs.bkLast=Date.now();commit('prefs');
+  if(interactive){if($('#ov').classList.contains('open'))closeModal();toast(turnOn?'Pronto! O backup vai rodar sozinho todo dia, na pasta “Backups em.dia” do seu Drive':'Backup salvo no Google Drive')}}
+ catch(e){if(S.prefs.gdrive&&S.prefs.gdrive.on&&!interactive){S.prefs.gdrive.need=true;commit('prefs')}
+  if(interactive&&!/cancel/i.test(String(e&&(e.message||e))))toast(e&&e.code==='nocfg'?'Atualize o app para usar o Google Drive':'Não consegui salvar no Google Drive. Tente de novo.')}
+ finally{gdBusy=false}}
+function gdAuto(){const g=S.prefs.gdrive;if(!NATIVE||!GCLIENT||!g||!g.on)return;if(g.last&&ymd(new Date(g.last))===ymd(today()))return;gdBackup(false)}
+function gdBox(){const g=S.prefs.gdrive||{};const when=g.last?new Date(g.last).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'';
+ return g.on?`<div class="box"><b>Backup automático no Google Drive</b><p>Ligado${g.email?` na conta ${esc(g.email)}`:''}. Uma cópia vai todo dia para a pasta “Backups em.dia” do seu Drive; as 30 mais recentes ficam guardadas.${when?` Último backup: ${when}.`:''}</p>${g.need?'<p class="late">O último backup automático falhou. Toque em “Fazer backup agora” para reconectar.</p>':''}<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn pri" data-act="gdNow">Fazer backup agora</button><button type="button" class="btn ghost" data-act="gdList">Restaurar do Drive</button><button type="button" class="link" data-act="gdOff">Desligar</button></div></div>`
+ :`<div class="box"><b>Backup automático no Google Drive</b><p>Entre com sua conta Google e o app salva uma cópia dos seus dados no seu Drive todo dia, sozinho. Para recuperar, é só entrar com a mesma conta, até num celular novo.</p><div><button type="button" class="btn pri" data-act="gdOn">Conectar conta Google</button></div>${g.folder?`<div><button type="button" class="link" data-act="gdList">Restaurar de um backup do Drive</button></div>`:''}</div>`}
+async function gdListModal(){openModal('Restaurar do Google Drive','<p class="muted" id="gdL">Buscando backups…</p>',null);
+ try{const folder=await gdFolder(true),L=await(await gdFetch(`${GAPI}/drive/v3/files?q=${encodeURIComponent(`'${folder}' in parents and trashed=false`)}&orderBy=createdTime desc&pageSize=30&fields=files(id,name,createdTime,size)`,{},true)).json(),F=L.files||[];
+  const el=$('#gdL');if(!el)return;el.outerHTML=F.length?`<p class="muted" style="margin:0;font-size:14px">Escolha a cópia para restaurar. Seus dados atuais serão substituídos (dá para desfazer logo depois).</p><div class="alist">${F.map(f=>`<div class="arow"><b>${esc(new Date(f.createdTime).toLocaleString('pt-BR',{dateStyle:'medium',timeStyle:'short'}))}</b><button type="button" class="mini" data-act="gdGet" data-id="${esc(f.id)}">Restaurar</button></div>`).join('')}</div>`:'<p class="empty">Nenhum backup encontrado na pasta “Backups em.dia”.</p>'}
+ catch(e){const el=$('#gdL');if(el)el.textContent='Não consegui abrir o Google Drive. Confira a conexão e tente de novo.'}}
+async function gdRestore(id){try{toast('Baixando backup…');const t=await(await gdFetch(`${GAPI}/drive/v3/files/${encodeURIComponent(id)}?alt=media`,{},true)).text();restoreText(t)}catch(e){toast('Não consegui baixar esse backup')}}
+if(NATIVE&&GCLIENT){setTimeout(gdAuto,4000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(gdAuto,1500)})}
 
 /* ---------- boot ---------- */
 $('#nav').innerHTML=VIEWS.map(([k,n,i])=>`<a href="#${k}" data-nav="${k}">${ic(i)}<span>${n}</span></a>`).join('');
